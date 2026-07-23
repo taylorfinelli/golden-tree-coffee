@@ -1,26 +1,245 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
+/*
+ * Golden Tree Coffee — brand tokens.
+ * Palette per the branding plan: black, dark brown, light metallic gold, cream.
+ * The site is dark-first; cream sections are used to break up the long scroll.
+ */
 @theme inline {
+  /* Raw brand ramp — use these for anything expressive */
+  --color-ink: #0b0907;
+  --color-espresso: #140d0a;
+  --color-coffee: #241813;
+  --color-coffee-light: #3d2a21;
+  --color-bark: #5c4235;
+  --color-gold: #c9a45c;
+  --color-gold-light: #e9d5a1;
+  --color-gold-deep: #8a6a31;
+  --color-cream: #f7f1e5;
+  --color-cream-dim: #ded2be;
+
+  /* Semantic tokens — consumed by the shadcn primitives */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  /* Gold that stays legible on whichever band it sits in */
+  --color-accent-gold: var(--brand-accent);
+
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-cormorant);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
+  --radius-2xl: calc(var(--radius) + 10px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --radius: 0.25rem;
+
+  /* Light gold reads as metallic on dark; the cream band darkens it for contrast */
+  --brand-accent: #c9a45c;
+
+  --background: #0b0907;
+  --foreground: #f7f1e5;
+  --card: #140d0a;
+  --card-foreground: #f7f1e5;
+  --popover: #140d0a;
+  --popover-foreground: #f7f1e5;
+  --primary: #c9a45c;
+  --primary-foreground: #0b0907;
+  --secondary: #241813;
+  --secondary-foreground: #e9d5a1;
+  --muted: #241813;
+  --muted-foreground: #b3a189;
+  --accent: #3d2a21;
+  --accent-foreground: #f7f1e5;
+  --destructive: #b4472f;
+  --border: rgb(201 164 92 / 0.18);
+  --input: rgb(201 164 92 / 0.24);
+  --ring: #c9a45c;
+}
+
+/*
+ * Cream sections invert the palette. Wrap any light band in `.on-cream`
+ * and the shadcn primitives inside it stay legible without prop drilling.
+ */
+.on-cream {
+  --brand-accent: #8a6a31;
+
+  --background: #f7f1e5;
+  --foreground: #1a110d;
+  --card: #fffaf0;
+  --card-foreground: #1a110d;
+  --popover: #fffaf0;
+  --popover-foreground: #1a110d;
+  --primary: #241813;
+  --primary-foreground: #f7f1e5;
+  --secondary: #ebe1cf;
+  --secondary-foreground: #241813;
+  --muted: #ebe1cf;
+  --muted-foreground: #6b5847;
+  --accent: #ebe1cf;
+  --accent-foreground: #241813;
+  --border: rgb(36 24 19 / 0.14);
+  --input: rgb(36 24 19 / 0.2);
+  --ring: #8a6a31;
+
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Display type carries the vintage half of the brand */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  /* Small caps eyebrow that sits above most section headings */
+  .eyebrow {
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--brand-accent);
+  }
+
+  /* Brushed-metal fill for the wordmark and hero accents */
+  .text-metallic {
+    background: linear-gradient(
+      100deg,
+      #8a6a31 0%,
+      #c9a45c 22%,
+      #f2e2b8 42%,
+      #c9a45c 60%,
+      #8a6a31 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .rule-gold {
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--brand-accent),
+      transparent
+    );
+  }
+
+  /* Warm paper tooth for cream bands */
+  .bg-paper {
+    background-color: #f7f1e5;
+    background-image: radial-gradient(rgb(36 24 19 / 0.035) 1px, transparent 1px);
+    background-size: 6px 6px;
+  }
+
+  /* Faint vertical sheen so large dark blocks aren't dead flat */
+  .bg-ink-sheen {
+    background-image: radial-gradient(
+      120% 80% at 50% 0%,
+      rgb(201 164 92 / 0.08),
+      transparent 60%
+    );
+  }
+
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+    50% {
+      transform: translateY(-8px) scale(1.01);
+    }
+  }
+
+  .animate-fade-up {
+    animation: fadeUp 0.9s cubic-bezier(0.22, 0.9, 0.24, 1) both;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 1.1s ease-out both;
+  }
+
+  .animate-drift {
+    animation: drift 9s ease-in-out infinite;
+  }
+
+  /* Stagger helpers so sections can cascade without inline styles */
+  .delay-1 { animation-delay: 120ms; }
+  .delay-2 { animation-delay: 240ms; }
+  .delay-3 { animation-delay: 360ms; }
+  .delay-4 { animation-delay: 480ms; }
+  .delay-5 { animation-delay: 600ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-in,
+  .animate-drift {
+    animation: none !important;
+  }
 }
